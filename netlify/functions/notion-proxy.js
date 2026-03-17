@@ -28,10 +28,10 @@ exports.handler = async (event) => {
     return { statusCode: 405, headers, body: JSON.stringify({ error: "Method not allowed" }) };
   }
 
-  // 密碼驗證
+  // 密碼驗證（verify 不需要密碼）
   const authHeader = event.headers["x-dashboard-auth"];
   const correctPassword = process.env.DASHBOARD_PASSWORD;
-  if (!authHeader || authHeader !== correctPassword) {
+  if (action !== "verify" && (!authHeader || authHeader !== correctPassword)) {
     return { statusCode: 401, headers, body: JSON.stringify({ error: "Unauthorized" }) };
   }
 
@@ -45,6 +45,12 @@ exports.handler = async (event) => {
     let result;
 
     switch (action) {
+      // 驗證密碼（不需要 Notion）
+      case "verify": {
+        result = { ok: true };
+        break;
+      }
+
       // 查詢資料庫
       case "query": {
         const params = { database_id };
